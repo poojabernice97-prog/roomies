@@ -31,9 +31,9 @@ The anon key in `.env` is a public client key. Do not put the service role key i
 4. Enable **PostGIS** in the `extensions` schema if it is not already there. The migration does `create extension if not exists postgis with schema extensions`. Supabase’s SQL snippet uses that schema. If PostGIS is already installed somewhere else, move it to `extensions` before running the migration.
 5. Apply the database:
 
-**SQL editor.** Open `supabase/migrations/20261210004345_init_roomies.sql`, run it, then run `supabase/seed.sql`.
+**SQL editor.** Run `supabase/migrations/20261210012025_init_roomies.sql`, then `supabase/migrations/20261210031708_revoke_anon_get_my_blocks.sql`, then `supabase/seed.sql`.
 
-**Supabase CLI.** Install the CLI, run `supabase link`, then `supabase db push`. Locally, `supabase start` and `supabase db reset` apply the migration and the seed.
+**Supabase CLI.** Install the CLI, run `supabase link`, then `supabase db push`. Locally, `supabase start` and `supabase db reset` apply the migrations and the seed.
 
 Seed accounts all use the password `RoomiesDemo!1`:
 
@@ -50,7 +50,7 @@ Seed accounts all use the password `RoomiesDemo!1`:
 
 Create your own account in the app to swipe on them. Signing in as a seed user also works after the seed has run.
 
-`scripts/verify-sql.sh` loads the migration and seed on a throwaway Postgres database and checks scores plus row-level security. CI runs the same script. It needs Postgres with PostGIS and the `psql` client.
+`scripts/verify-sql.sh` loads the migrations and seed on a throwaway Postgres database and checks scores plus row-level security. CI runs the same script. It needs Postgres with PostGIS and the `psql` client.
 
 ## Data model
 
@@ -66,7 +66,7 @@ Create your own account in the app to swipe on them. Signing in as a seed user a
 | `reports`                        | A reason and optional details. Reports do not by themselves block anyone                                               |
 | `push_tokens`                    | Expo push tokens registered from the profile screen                                                                    |
 
-Row Level Security is on for every table. Signed-in users can read completed profiles that have not blocked them, change only their own profile, see only their own swipes, and read messages only for matches they belong to. Blocks are enforced in the policies, including the case where the other person blocked you, so that list is not exposed. `get_my_blocks()` is the one definer function that returns names of people you blocked after their profiles are hidden.
+Row Level Security is on for every table. Signed-in users can read completed profiles that have not blocked them, change only their own profile, see only their own swipes, and read messages only for matches they belong to. Blocks are enforced in the policies, including the case where the other person blocked you, so that list is not exposed. `get_my_blocks()` is the one definer function that returns names of people you blocked after their profiles are hidden. Only signed-in users may execute it; the `anon` role cannot.
 
 A new auth user gets an empty profile from a trigger. The app marks `onboarding_complete` only after the required answers are saved.
 
