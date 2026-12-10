@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Apply the Roomies migration and seed on a throwaway database, then check
+# Apply the Roomies migrations and seed on a throwaway database, then check
 # scoring and row-level security. Uses DATABASE_URL when set (CI), otherwise
 # a local Postgres cluster via the postgres OS user.
 set -euo pipefail
@@ -31,7 +31,8 @@ grant all on schema public to public;
 SQL
 
 run_sql -f scripts/verify-prelude.sql
-run_sql -f supabase/migrations/20261210004345_init_roomies.sql
+run_sql -f supabase/migrations/20261210012025_init_roomies.sql
+run_sql -f supabase/migrations/20261210031708_revoke_anon_get_my_blocks.sql
 run_sql -f supabase/seed.sql
 run_sql -f scripts/verify-assertions.sql
 
